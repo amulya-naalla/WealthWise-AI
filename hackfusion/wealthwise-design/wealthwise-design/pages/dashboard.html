@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — WealthWise AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../tokens/design-tokens.css"/>
+  <link rel="stylesheet" href="../styles/global.css"/>
+  <link rel="stylesheet" href="../styles/components.css"/>
+  <link rel="stylesheet" href="../styles/layout.css"/>
+  <style>
+    /* ── CHART PLACEHOLDER ───────────────────────────────── */
+    .chart-area {
+      width: 100%; height: 200px;
+      background: var(--surface-2);
+      border-radius: var(--radius-xl);
+      display: flex; align-items: flex-end;
+      padding: 16px 0 0;
+      overflow: hidden;
+      gap: 0;
+      position: relative;
+    }
+
+    /* SVG sparkline injected by JS */
+    .chart-svg { width: 100%; height: 100%; }
+
+    /* Donut chart */
+    .donut-wrap {
+      display: flex; flex-direction: column; gap: var(--space-4);
+    }
+    .donut-ring {
+      position: relative; width: 160px; height: 160px; margin: 0 auto;
+    }
+    .donut-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .donut-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .donut-total { font-family: var(--font-body); font-size: 18px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+    .donut-label { font-size: 11px; color: var(--ink-40); margin-top: 2px; }
+
+    .legend-item {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px;
+    }
+    .legend-left { display: flex; align-items: center; gap: 8px; }
+    .legend-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name { color: var(--ink-60); }
+    .legend-right { display: flex; gap: 16px; }
+    .legend-pct  { font-weight: 600; color: var(--ink); font-family: var(--font-mono); font-size: 12px; }
+    .legend-val  { color: var(--ink-40); font-family: var(--font-mono); font-size: 12px; }
+
+    /* Goal card */
+    .goal-card {
+      background: var(--surface-2); border-radius: var(--radius-xl);
+      padding: var(--space-4) var(--space-5); margin-bottom: var(--space-3);
+    }
+    .goal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-3); }
+    .goal-name   { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .goal-date   { font-size: 11px; color: var(--ink-40); margin-top: 2px; }
+    .goal-amounts{ display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--ink-40); margin-top: var(--space-2); }
+    .goal-current{ color: var(--ink); font-weight: 600; }
+
+    /* Quick action chips */
+    .quick-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+    .chip {
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--ink-10);
+      font-size: 12px; font-weight: 500; color: var(--ink-60);
+      cursor: pointer; transition: all 150ms; white-space: nowrap;
+    }
+    .chip:hover { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal-light); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="/" class="sidebar-logo">
+      <div class="logo-mark">W</div>
+      <div>
+        <div class="logo-text">WealthWise AI</div>
+        <div class="logo-sub">Smart Investing</div>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <a href="/dashboard" class="nav-item active">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="/dashboard/chat" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        <span class="nav-label">AI Advisor</span>
+      </a>
+      <a href="/dashboard/portfolio" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="nav-label">Portfolio</span>
+      </a>
+      <a href="/dashboard/goals" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+        <span class="nav-label">Goals</span>
+      </a>
+
+      <div class="nav-section-label" style="margin-top:12px;">Markets</div>
+      <a href="/dashboard/watchlist" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+        <span class="nav-label">Watchlist</span>
+      </a>
+      <a href="/dashboard/calculators" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9a2 2 0 00-2 2v0a2 2 0 002 2h6a2 2 0 002-2v0a2 2 0 00-2-2h-2m-4 3h4"/></svg>
+        <span class="nav-label">Calculators</span>
+      </a>
+      <a href="/dashboard/tax" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+        <span class="nav-label">Tax Planner</span>
+      </a>
+
+      <div class="nav-section-label" style="margin-top:12px;">Account</div>
+      <a href="/dashboard/alerts" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span class="nav-label">Alerts</span>
+        <span class="nav-badge">3</span>
+      </a>
+      <a href="/dashboard/settings" class="nav-item">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="nav-label">Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">PK</div>
+        <div>
+          <div class="user-name">Priya Kumar</div>
+          <div class="user-role">Moderate · Experienced</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">Good morning, Priya 👋</div>
+        <div class="topbar-subtitle">Thursday, 3 April 2026 · Market Open</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-search">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color:var(--ink-20);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search stocks, MFs…"/>
+        </div>
+        <div class="notif-btn">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <button class="btn btn-primary btn-sm">+ Add Investment</button>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <div class="page-wrapper animate-fade-in">
+
+      <!-- METRIC CARDS -->
+      <div class="metrics-grid stagger">
+        <div class="metric-card gain-card animate-fade-in">
+          <div class="metric-label">Total Portfolio Value</div>
+          <div class="metric-value">₹28.4L</div>
+          <div class="metric-change up">
+            <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            +₹2.1L (8.0%) all time
+          </div>
+        </div>
+        <div class="metric-card animate-fade-in">
+          <div class="metric-label">Today's P&L</div>
+          <div class="metric-value" style="color:var(--teal)">+₹12,340</div>
+          <div class="metric-change up">+0.44% today</div>
+        </div>
+        <div class="metric-card animate-fade-in">
+          <div class="metric-label">Monthly SIP</div>
+          <div class="metric-value">₹25,000</div>
+          <div class="metric-change" style="background:var(--ink-05);color:var(--ink-40);">Next: 5 Apr</div>
+        </div>
+        <div class="metric-card animate-fade-in">
+          <div class="metric-label">Active Goals</div>
+          <div class="metric-value">3</div>
+          <div class="metric-change" style="background:var(--sky-light);color:#1D4ED8;">2 on track · 1 at risk</div>
+        </div>
+      </div>
+
+      <!-- MAIN COLS -->
+      <div class="dashboard-cols">
+
+        <!-- LEFT: Chart + Holdings -->
+        <div style="display:flex;flex-direction:column;gap:var(--space-5);">
+
+          <!-- Portfolio Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Portfolio Performance</div>
+                <div class="card-subtitle">Total invested: ₹26.3L</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--space-3);">
+                <div class="time-filters">
+                  <button class="time-filter-btn">1W</button>
+                  <button class="time-filter-btn">1M</button>
+                  <button class="time-filter-btn active">3M</button>
+                  <button class="time-filter-btn">6M</button>
+                  <button class="time-filter-btn">1Y</button>
+                  <button class="time-filter-btn">All</button>
+                </div>
+              </div>
+            </div>
+            <!-- Chart: rendered by Recharts in actual app -->
+            <div class="chart-area" id="perf-chart">
+              <svg class="chart-svg" viewBox="0 0 600 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#00C9A7" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#00C9A7" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,120 C40,110 80,105 120,90 C160,75 200,80 240,65 C280,50 320,55 360,42 C400,28 440,35 480,20 C520,8 560,12 600,5" fill="none" stroke="#00C9A7" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M0,120 C40,110 80,105 120,90 C160,75 200,80 240,65 C280,50 320,55 360,42 C400,28 440,35 480,20 C520,8 560,12 600,5 L600,160 L0,160 Z" fill="url(#chartGrad)"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Recent Holdings Table -->
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:var(--space-5) var(--space-6) var(--space-4);">
+              <div class="card-header" style="margin-bottom:0;">
+                <div class="card-title">Top Holdings</div>
+                <a href="/dashboard/portfolio" style="font-size:13px;color:var(--teal-dark);font-weight:500;">View all →</a>
+              </div>
+            </div>
+            <div class="table-wrapper" style="border-radius:0;border:none;border-top:1px solid var(--ink-10);">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Instrument</th>
+                    <th style="text-align:right">Invested</th>
+                    <th style="text-align:right">Current</th>
+                    <th style="text-align:right">P&L</th>
+                    <th style="text-align:right">Returns</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="td-instrument">
+                        <div class="instrument-icon" style="background:var(--sky-light);color:#1D4ED8;">MF</div>
+                        <div>
+                          <div class="instrument-name">Mirae Asset Large Cap</div>
+                          <div class="instrument-sub">Large Cap · SIP ₹8,000/mo</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="td-number">₹3,20,000</td>
+                    <td class="td-number">₹3,84,000</td>
+                    <td class="td-number td-gain">+₹64,000</td>
+                    <td class="td-number td-gain">+20.0%</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-instrument">
+                        <div class="instrument-icon" style="background:var(--teal-light);color:var(--teal-dark);">ST</div>
+                        <div>
+                          <div class="instrument-name">Reliance Industries</div>
+                          <div class="instrument-sub">NSE · 50 shares</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="td-number">₹1,40,000</td>
+                    <td class="td-number">₹1,52,500</td>
+                    <td class="td-number td-gain">+₹12,500</td>
+                    <td class="td-number td-gain">+8.9%</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-instrument">
+                        <div class="instrument-icon" style="background:#FEF9C3;color:#854D0E;">Au</div>
+                        <div>
+                          <div class="instrument-name">Sovereign Gold Bond</div>
+                          <div class="instrument-sub">Gold · 50 units</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="td-number">₹3,50,000</td>
+                    <td class="td-number">₹3,82,000</td>
+                    <td class="td-number td-gain">+₹32,000</td>
+                    <td class="td-number td-gain">+9.1%</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-instrument">
+                        <div class="instrument-icon" style="background:var(--gold-light);color:#92600A;">FD</div>
+                        <div>
+                          <div class="instrument-name">SBI Fixed Deposit</div>
+                          <div class="instrument-sub">FD · Matures Jun 2027</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="td-number">₹5,00,000</td>
+                    <td class="td-number">₹5,35,000</td>
+                    <td class="td-number td-gain">+₹35,000</td>
+                    <td class="td-number td-gain">+7.0%</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-instrument">
+                        <div class="instrument-icon" style="background:var(--violet-light);color:#5B3A9E;">₿</div>
+                        <div>
+                          <div class="instrument-name">Bitcoin</div>
+                          <div class="instrument-sub">Crypto · 0.02 BTC</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="td-number">₹1,20,000</td>
+                    <td class="td-number">₹98,400</td>
+                    <td class="td-number td-loss">−₹21,600</td>
+                    <td class="td-number td-loss">−18.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Allocation + Goals -->
+        <div style="display:flex;flex-direction:column;gap:var(--space-5);">
+
+          <!-- Allocation Donut -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Asset Allocation</div>
+              <span class="badge badge-teal">Moderate</span>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut-ring">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <!-- MF 40% -->
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#3B82F6" stroke-width="12"
+                    stroke-dasharray="95.5 143.3" stroke-dashoffset="0"/>
+                  <!-- Stocks 25% -->
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#00C9A7" stroke-width="12"
+                    stroke-dasharray="59.7 179.1" stroke-dashoffset="-95.5"/>
+                  <!-- FD 18% -->
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#F5A623" stroke-width="12"
+                    stroke-dasharray="43 195.8" stroke-dashoffset="-155.2"/>
+                  <!-- Gold 10% -->
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#EAB308" stroke-width="12"
+                    stroke-dasharray="23.9 215" stroke-dashoffset="-198.2"/>
+                  <!-- Crypto 7% -->
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#7C5CBF" stroke-width="12"
+                    stroke-dasharray="16.7 222.1" stroke-dashoffset="-222.1"/>
+                </svg>
+                <div class="donut-center">
+                  <div class="donut-total">₹28.4L</div>
+                  <div class="donut-label">Total</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#3B82F6;"></div><span class="legend-name">Mutual Funds</span></div><div class="legend-right"><span class="legend-pct">40%</span><span class="legend-val">₹11.4L</span></div></div>
+                <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#00C9A7;"></div><span class="legend-name">Stocks</span></div><div class="legend-right"><span class="legend-pct">25%</span><span class="legend-val">₹7.1L</span></div></div>
+                <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#F5A623;"></div><span class="legend-name">Fixed Deposits</span></div><div class="legend-right"><span class="legend-pct">18%</span><span class="legend-val">₹5.1L</span></div></div>
+                <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#EAB308;"></div><span class="legend-name">Gold / ETF</span></div><div class="legend-right"><span class="legend-pct">10%</span><span class="legend-val">₹2.8L</span></div></div>
+                <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#7C5CBF;"></div><span class="legend-name">Crypto</span></div><div class="legend-right"><span class="legend-pct">7%</span><span class="legend-val">₹2.0L</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goals -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Financial Goals</div>
+              <a href="/dashboard/goals" style="font-size:13px;color:var(--teal-dark);font-weight:500;">View all →</a>
+            </div>
+            <div class="goal-card">
+              <div class="goal-header">
+                <div><div class="goal-name">🏠 Home Purchase</div><div class="goal-date">Target: Dec 2028</div></div>
+                <span class="badge badge-teal">On Track</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:62%;"></div></div>
+              <div class="goal-amounts"><span class="goal-current">₹12.4L saved</span><span>Target: ₹20L</span></div>
+            </div>
+            <div class="goal-card">
+              <div class="goal-header">
+                <div><div class="goal-name">🎓 Child Education</div><div class="goal-date">Target: Jun 2032</div></div>
+                <span class="badge badge-sky">On Track</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:28%;background:var(--sky);"></div></div>
+              <div class="goal-amounts"><span class="goal-current">₹2.8L saved</span><span>Target: ₹10L</span></div>
+            </div>
+            <div class="goal-card">
+              <div class="goal-header">
+                <div><div class="goal-name">🌴 Retirement Fund</div><div class="goal-date">Target: Jan 2050</div></div>
+                <span class="badge badge-coral">At Risk</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:14%;background:var(--coral);"></div></div>
+              <div class="goal-amounts"><span class="goal-current">₹3.5L saved</span><span>Target: ₹2Cr</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI CHAT QUICK ACCESS -->
+      <div class="card" style="border:1.5px solid var(--teal-light);background:linear-gradient(135deg,rgba(0,201,167,0.04) 0%,var(--surface) 100%);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite;"></div>
+              <span style="font-size:12px;font-weight:600;color:var(--teal-dark);text-transform:uppercase;letter-spacing:0.06em;">AI Advisor Online</span>
+            </div>
+            <div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px;">Ask me anything about your portfolio</div>
+            <div style="font-size:13px;color:var(--ink-40);">Your crypto is down 18%. Want me to analyse whether to hold or exit?</div>
+            <div class="quick-chips">
+              <div class="chip">Review my portfolio</div>
+              <div class="chip">Should I rebalance?</div>
+              <div class="chip">Save tax before March</div>
+              <div class="chip">Increase SIP advice</div>
+            </div>
+          </div>
+          <a href="/dashboard/chat" class="btn btn-primary">Open AI Chat →</a>
+        </div>
+      </div>
+
+      <!-- SEBI DISCLAIMER -->
+      <div style="margin-top:var(--space-6);padding:var(--space-4) var(--space-5);background:var(--surface-2);border-radius:var(--radius-xl);border:1px solid var(--ink-10);">
+        <p style="font-size:11px;color:var(--ink-20);line-height:1.6;">
+          ⚠️ <strong>Disclaimer:</strong> WealthWise AI provides informational content only and is not a SEBI-registered investment advisor.
+          All data is for educational purposes. Please consult a qualified financial advisor before making investment decisions.
+        </p>
+      </div>
+
+    </div><!-- /page-wrapper -->
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<script>
+  // Time filter interaction
+  document.querySelectorAll('.time-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.time-filters').querySelectorAll('.time-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Sidebar toggle (collapse on small screens)
+  const sidebar = document.getElementById('sidebar');
+  document.addEventListener('keydown', e => {
+    if (e.key === '[') sidebar.classList.toggle('collapsed');
+  });
+</script>
+</body>
+</html>

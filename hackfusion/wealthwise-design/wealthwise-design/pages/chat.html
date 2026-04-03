@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AI Advisor — WealthWise AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:#0A0F1E;--ink-60:#2E3A55;--ink-40:#5A6A8A;--ink-20:#A8B4CC;
+      --ink-10:#E4E8F0;--ink-05:#F2F4F8;
+      --teal:#00C9A7;--teal-dark:#009E85;--teal-light:#CCFAF2;--teal-glow:rgba(0,201,167,0.18);
+      --coral:#FF6B6B;--surface:#fff;--surface-2:#F7F9FC;--surface-3:#EEF1F7;
+      --font-body:'Sora',system-ui,sans-serif;
+      --font-display:'DM Serif Display',Georgia,serif;
+      --ease-out:cubic-bezier(0.16,1,0.3,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{-webkit-font-smoothing:antialiased;}
+    body{font-family:var(--font-body);background:var(--ink-05);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+    /* Header */
+    .chat-header {
+      height:64px; background:var(--surface);
+      border-bottom:1px solid var(--ink-10);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 24px; flex-shrink:0;
+    }
+    .chat-header-left{display:flex;align-items:center;gap:12px;}
+    .ai-avatar{
+      width:36px;height:36px;border-radius:12px;
+      background:var(--teal);
+      display:flex;align-items:center;justify-content:center;
+      font-family:var(--font-display);font-size:18px;color:var(--ink);
+      box-shadow:0 4px 12px rgba(0,201,167,0.3);
+    }
+    .ai-name{font-size:15px;font-weight:600;color:var(--ink);}
+    .ai-status{font-size:12px;color:var(--teal-dark);display:flex;align-items:center;gap:4px;}
+    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);}
+
+    /* Mode toggle */
+    .mode-toggle{
+      display:flex;gap:2px;
+      background:var(--surface-2);border:1px solid var(--ink-10);
+      border-radius:10px;padding:3px;
+    }
+    .mode-btn{
+      padding:5px 14px;border-radius:7px;
+      font-size:12px;font-weight:500;color:var(--ink-40);
+      cursor:pointer;border:none;background:transparent;transition:all 150ms;
+    }
+    .mode-btn.active{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(10,15,30,0.08);}
+
+    /* Chat body */
+    .chat-body{
+      flex:1;overflow-y:auto;
+      padding:24px;display:flex;flex-direction:column;gap:16px;
+      scroll-behavior:smooth;
+    }
+
+    /* Messages */
+    .msg{display:flex;gap:10px;max-width:720px;animation:msgIn 0.3s var(--ease-out) both;}
+    .msg.user{margin-left:auto;flex-direction:row-reverse;}
+
+    @keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+    .msg-avatar{
+      width:32px;height:32px;border-radius:10px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:600;margin-top:2px;
+    }
+    .ai-msg-avatar{background:var(--teal-light);color:var(--teal-dark);}
+    .user-msg-avatar{background:var(--ink-05);color:var(--ink-60);border:1px solid var(--ink-10);}
+
+    .msg-bubble{
+      padding:12px 16px;border-radius:16px;
+      font-size:14px;line-height:1.65;max-width:100%;
+    }
+    .msg.ai   .msg-bubble{background:var(--surface);border:1px solid var(--ink-10);color:var(--ink);border-top-left-radius:4px;}
+    .msg.user .msg-bubble{background:var(--ink);color:#fff;border-top-right-radius:4px;}
+
+    .msg-time{font-size:11px;color:var(--ink-20);margin-top:4px;text-align:right;}
+    .msg.ai .msg-time{text-align:left;}
+
+    /* AI insight card inside message */
+    .insight-card{
+      background:var(--surface-2);border:1px solid var(--ink-10);
+      border-radius:12px;padding:14px 16px;margin-top:10px;
+    }
+    .insight-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--ink-10);}
+    .insight-row:last-child{border-bottom:none;}
+    .insight-label{font-size:12px;color:var(--ink-40);}
+    .insight-val{font-size:13px;font-weight:600;color:var(--ink);}
+    .insight-gain{color:var(--teal);}
+    .insight-loss{color:var(--coral);}
+
+    /* Typing indicator */
+    .typing{display:flex;gap:4px;align-items:center;padding:12px 16px;}
+    .typing span{width:7px;height:7px;border-radius:50%;background:var(--ink-20);animation:bounce 1.2s infinite;}
+    .typing span:nth-child(2){animation-delay:0.2s;}
+    .typing span:nth-child(3){animation-delay:0.4s;}
+    @keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+
+    /* Suggestions */
+    .suggestions{
+      display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 12px;
+    }
+    .suggestion-chip{
+      padding:8px 16px;border-radius:999px;
+      background:var(--surface);border:1.5px solid var(--ink-10);
+      font-size:13px;font-weight:500;color:var(--ink-60);
+      cursor:pointer;transition:all 150ms var(--ease-out);white-space:nowrap;
+    }
+    .suggestion-chip:hover{
+      background:var(--teal-light);color:var(--teal-dark);
+      border-color:var(--teal-light);transform:translateY(-1px);
+    }
+
+    /* Input area */
+    .chat-input-area{
+      background:var(--surface);border-top:1px solid var(--ink-10);
+      padding:16px 24px;flex-shrink:0;
+    }
+    .input-row{
+      display:flex;align-items:flex-end;gap:10px;
+      background:var(--surface-2);border:1.5px solid var(--ink-10);
+      border-radius:16px;padding:10px 10px 10px 16px;
+      transition:border-color 200ms,box-shadow 200ms;
+    }
+    .input-row:focus-within{
+      border-color:var(--teal);
+      box-shadow:0 0 0 3px var(--teal-glow);
+      background:var(--surface);
+    }
+    .chat-textarea{
+      flex:1;border:none;background:transparent;
+      font-family:var(--font-body);font-size:14px;color:var(--ink);
+      resize:none;outline:none;min-height:24px;max-height:120px;
+      line-height:1.5;
+    }
+    .chat-textarea::placeholder{color:var(--ink-20);}
+    .send-btn{
+      width:36px;height:36px;border-radius:10px;
+      background:var(--teal);border:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      color:var(--ink);flex-shrink:0;
+      transition:all 150ms;box-shadow:0 2px 8px rgba(0,201,167,0.3);
+    }
+    .send-btn:hover{background:var(--teal-dark);transform:scale(1.05);}
+    .input-hint{font-size:11px;color:var(--ink-20);text-align:center;margin-top:8px;}
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="chat-header">
+  <div class="chat-header-left">
+    <a href="/dashboard" style="color:var(--ink-40);text-decoration:none;display:flex;align-items:center;margin-right:4px;">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </a>
+    <div class="ai-avatar">W</div>
+    <div>
+      <div class="ai-name">WealthWise AI Advisor</div>
+      <div class="ai-status"><span class="status-dot"></span>Online · Gemini 1.5 Pro</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="mode-toggle">
+      <button class="mode-btn">Beginner</button>
+      <button class="mode-btn active">Expert</button>
+    </div>
+    <button style="padding:6px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--ink-10);font-size:12px;font-weight:500;color:var(--ink-60);cursor:pointer;">Clear chat</button>
+  </div>
+</div>
+
+<!-- Chat body -->
+<div class="chat-body" id="chatBody">
+
+  <!-- AI greeting -->
+  <div class="msg ai">
+    <div class="msg-avatar ai-msg-avatar">W</div>
+    <div>
+      <div class="msg-bubble">
+        Good morning, Priya! 👋 I've reviewed your portfolio. Here's a quick snapshot:
+        <div class="insight-card">
+          <div class="insight-row"><span class="insight-label">Total Value</span><span class="insight-val">₹28,40,000</span></div>
+          <div class="insight-row"><span class="insight-label">All-Time P&L</span><span class="insight-val insight-gain">+₹2,10,000 (+8.0%)</span></div>
+          <div class="insight-row"><span class="insight-label">Today's Change</span><span class="insight-val insight-gain">+₹12,340 (+0.44%)</span></div>
+          <div class="insight-row"><span class="insight-label">Risk Profile</span><span class="insight-val">Moderate</span></div>
+        </div>
+        Your crypto (Bitcoin) is down 18% and is creating a drag on your overall returns. Want me to deep-dive into whether you should hold, average down, or exit?
+      </div>
+      <div class="msg-time">9:14 AM</div>
+    </div>
+  </div>
+
+  <!-- User message -->
+  <div class="msg user">
+    <div class="msg-avatar user-msg-avatar">PK</div>
+    <div>
+      <div class="msg-bubble">Yes, analyse my crypto. Also how am I tracking for my home purchase goal?</div>
+      <div class="msg-time">9:15 AM</div>
+    </div>
+  </div>
+
+  <!-- AI response -->
+  <div class="msg ai">
+    <div class="msg-avatar ai-msg-avatar">W</div>
+    <div>
+      <div class="msg-bubble">
+        <strong>Crypto Analysis (Bitcoin):</strong><br><br>
+        You bought 0.02 BTC at an average of ₹60,00,000/BTC (₹1,20,000 invested). Current price is ~₹49,20,000/BTC, giving you a loss of <span style="color:var(--coral)">₹21,600 (−18%)</span>.<br><br>
+        Given your <strong>Moderate</strong> risk profile, Bitcoin should ideally be ≤7% of your portfolio. It currently sits at 6.9% — within tolerance. My recommendation: <strong>Hold</strong>. Bitcoin has historically recovered from deeper corrections. Setting a stop-loss mental trigger at −30% (i.e., ₹42L/BTC) would be prudent.<br><br>
+        <strong>Home Purchase Goal:</strong><br><br>
+        You're at <span style="color:var(--teal)">62% (₹12.4L of ₹20L)</span> with 32 months remaining. At your current SIP rate of ₹25,000/month, you'll reach ₹20L by <strong>September 2028</strong> — 3 months ahead of your December 2028 deadline. ✅ You're on track!
+      </div>
+      <div class="msg-time">9:15 AM</div>
+    </div>
+  </div>
+
+  <!-- Typing indicator (shown when AI is responding) -->
+  <div class="msg ai" id="typingIndicator" style="display:none;">
+    <div class="msg-avatar ai-msg-avatar">W</div>
+    <div class="msg-bubble" style="padding:0;">
+      <div class="typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Suggestions -->
+<div class="suggestions">
+  <div class="suggestion-chip" onclick="sendSuggestion(this)">How can I save tax before March 31?</div>
+  <div class="suggestion-chip" onclick="sendSuggestion(this)">Should I increase my SIP?</div>
+  <div class="suggestion-chip" onclick="sendSuggestion(this)">Rebalance my portfolio</div>
+  <div class="suggestion-chip" onclick="sendSuggestion(this)">Top MFs to add in 2026</div>
+</div>
+
+<!-- Input area -->
+<div class="chat-input-area">
+  <div class="input-row">
+    <textarea class="chat-textarea" id="msgInput" placeholder="Ask about your portfolio, market, goals, tax…" rows="1"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7"/></svg>
+    </button>
+  </div>
+  <div class="input-hint">WealthWise AI · Informational only · Not SEBI-registered financial advice</div>
+</div>
+
+<script>
+const input = document.getElementById('msgInput');
+const chatBody = document.getElementById('chatBody');
+const typing = document.getElementById('typingIndicator');
+
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+function sendSuggestion(chip) {
+  input.value = chip.textContent;
+  sendMessage();
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+  appendMsg(text, 'user');
+  input.value = '';
+  input.style.height = 'auto';
+  showTyping();
+  setTimeout(() => hideTyping(), 1800);
+}
+
+function appendMsg(text, role) {
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+  const initials = role === 'user' ? 'PK' : 'W';
+  const avatarClass = role === 'user' ? 'user-msg-avatar' : 'ai-msg-avatar';
+  msg.innerHTML = `
+    <div class="msg-avatar ${avatarClass}">${initials}</div>
+    <div>
+      <div class="msg-bubble">${text}</div>
+      <div class="msg-time">${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
+    </div>
+  `;
+  chatBody.insertBefore(msg, typing);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function showTyping() {
+  typing.style.display = 'flex';
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function hideTyping() {
+  typing.style.display = 'none';
+}
+
+// Mode toggle
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.closest('.mode-toggle').querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
