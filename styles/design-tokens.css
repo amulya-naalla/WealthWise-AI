@@ -1,0 +1,165 @@
+/* ============================================================
+   WEALTHWISE AI — DESIGN TOKENS
+   The single source of truth for all visual decisions.
+   Import this file first in every component/page.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+
+  /* ── BRAND PALETTE ──────────────────────────────────────── */
+  --ink:          #0A0F1E;   /* near-black, primary text       */
+  --ink-80:       #1A2236;
+  --ink-60:       #2E3A55;
+  --ink-40:       #5A6A8A;   /* muted text                     */
+  --ink-20:       #A8B4CC;   /* disabled / placeholder         */
+  --ink-10:       #E4E8F0;   /* hairlines                      */
+  --ink-05:       #F2F4F8;   /* page background                */
+
+  --teal:         #00C9A7;   /* primary accent — gains, CTA    */
+  --teal-dark:    #009E85;
+  --teal-light:   #CCFAF2;
+  --teal-glow:    rgba(0,201,167,0.18);
+
+  --coral:        #FF6B6B;   /* losses, alerts, danger         */
+  --coral-dark:   #E04545;
+  --coral-light:  #FFE9E9;
+
+  --gold:         #F5A623;   /* gold asset class, warnings     */
+  --gold-light:   #FEF3D9;
+
+  --violet:       #7C5CBF;   /* crypto asset class             */
+  --violet-light: #EDE8F7;
+
+  --sky:          #3B82F6;   /* stocks / info                  */
+  --sky-light:    #DBEAFE;
+
+  --white:        #FFFFFF;
+  --surface:      #FFFFFF;
+  --surface-2:    #F7F9FC;   /* card background                */
+  --surface-3:    #EEF1F7;   /* hover states                   */
+
+  /* ── SEMANTIC TOKENS ────────────────────────────────────── */
+  --color-gain:       var(--teal);
+  --color-gain-bg:    var(--teal-light);
+  --color-loss:       var(--coral);
+  --color-loss-bg:    var(--coral-light);
+  --color-warning:    var(--gold);
+  --color-warning-bg: var(--gold-light);
+  --color-info:       var(--sky);
+  --color-info-bg:    var(--sky-light);
+
+  /* Asset class color mapping */
+  --asset-mf:      #3B82F6;   /* blue    */
+  --asset-stocks:  #00C9A7;   /* teal    */
+  --asset-fd:      #F5A623;   /* gold    */
+  --asset-gold:    #EAB308;   /* amber   */
+  --asset-crypto:  #7C5CBF;   /* violet  */
+
+  /* ── TYPOGRAPHY ─────────────────────────────────────────── */
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body:    'Sora', system-ui, sans-serif;
+  --font-mono:    'DM Mono', 'Fira Code', monospace;
+
+  /* Scale (rem) */
+  --text-xs:   0.75rem;    /* 12px */
+  --text-sm:   0.875rem;   /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg:   1.125rem;   /* 18px */
+  --text-xl:   1.25rem;    /* 20px */
+  --text-2xl:  1.5rem;     /* 24px */
+  --text-3xl:  1.875rem;   /* 30px */
+  --text-4xl:  2.25rem;    /* 36px */
+  --text-5xl:  3rem;       /* 48px */
+
+  /* Weight */
+  --weight-light:   300;
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold:600;
+  --weight-bold:    700;
+
+  /* Line height */
+  --leading-tight:  1.2;
+  --leading-snug:   1.35;
+  --leading-normal: 1.6;
+  --leading-relaxed:1.75;
+
+  /* ── SPACING ─────────────────────────────────────────────── */
+  --space-1:   0.25rem;   /*  4px */
+  --space-2:   0.5rem;    /*  8px */
+  --space-3:   0.75rem;   /* 12px */
+  --space-4:   1rem;      /* 16px */
+  --space-5:   1.25rem;   /* 20px */
+  --space-6:   1.5rem;    /* 24px */
+  --space-8:   2rem;      /* 32px */
+  --space-10:  2.5rem;    /* 40px */
+  --space-12:  3rem;      /* 48px */
+  --space-16:  4rem;      /* 64px */
+  --space-20:  5rem;      /* 80px */
+  --space-24:  6rem;      /* 96px */
+
+  /* ── BORDER RADIUS ───────────────────────────────────────── */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  20px;
+  --radius-3xl:  28px;
+  --radius-full: 9999px;
+
+  /* ── SHADOWS ─────────────────────────────────────────────── */
+  --shadow-xs:  0 1px 2px rgba(10,15,30,0.06);
+  --shadow-sm:  0 2px 8px rgba(10,15,30,0.08);
+  --shadow-md:  0 4px 16px rgba(10,15,30,0.10);
+  --shadow-lg:  0 8px 32px rgba(10,15,30,0.12);
+  --shadow-xl:  0 16px 48px rgba(10,15,30,0.14);
+  --shadow-teal:0 4px 24px rgba(0,201,167,0.25);
+
+  /* ── TRANSITIONS ─────────────────────────────────────────── */
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:    cubic-bezier(0.4, 0, 1, 1);
+  --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast:   120ms;
+  --duration-base:   200ms;
+  --duration-slow:   350ms;
+  --duration-slower: 500ms;
+
+  /* ── LAYOUT ──────────────────────────────────────────────── */
+  --sidebar-width:        240px;
+  --sidebar-collapsed:     64px;
+  --header-height:         64px;
+  --content-max-width:   1280px;
+  --card-padding:        var(--space-6);
+
+  /* ── Z-INDEX ─────────────────────────────────────────────── */
+  --z-base:    0;
+  --z-raised:  10;
+  --z-dropdown:100;
+  --z-sticky:  200;
+  --z-overlay: 300;
+  --z-modal:   400;
+  --z-toast:   500;
+}
+
+/* ── DARK MODE OVERRIDES ──────────────────────────────────── */
+[data-theme="dark"] {
+  --ink:          #F0F4FF;
+  --ink-80:       #D0D8EE;
+  --ink-60:       #A8B4CC;
+  --ink-40:       #6B7A99;
+  --ink-20:       #3A4460;
+  --ink-10:       #232C44;
+  --ink-05:       #131929;
+
+  --surface:      #1A2236;
+  --surface-2:    #212D45;
+  --surface-3:    #2A3852;
+
+  --teal-light:   rgba(0,201,167,0.12);
+  --coral-light:  rgba(255,107,107,0.12);
+  --gold-light:   rgba(245,166,35,0.12);
+  --violet-light: rgba(124,92,191,0.12);
+  --sky-light:    rgba(59,130,246,0.12);
+}

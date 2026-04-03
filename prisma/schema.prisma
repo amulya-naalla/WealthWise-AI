@@ -1,0 +1,169 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum RiskProfile {
+  Conservative
+  Moderate
+  Aggressive
+}
+
+enum UserType {
+  Beginner
+  Experienced
+}
+
+enum AssetType {
+  MF
+  Stock
+  FD
+  Gold
+  Crypto
+}
+
+enum GoalStatus {
+  OnTrack
+  AtRisk
+  Achieved
+}
+
+enum EventType {
+  XP_EARNED
+  BADGE_UNLOCKED
+  STREAK_UPDATED
+  LEVEL_UP
+}
+
+enum AlertType {
+  PortfolioRebalancing
+  SIPReminder
+  GoalAtRisk
+  PriceThreshold
+  TaxDeadline
+  BadgeEarned
+  XPLevelUp
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  passwordHash      String
+  name              String?
+  age               Int?
+  city              String?
+  occupation        String?
+  monthlyIncome     Float?
+  monthlyExpenses   Float?
+  riskProfile       RiskProfile?
+  userType          UserType?     @default(Beginner)
+  isVerified        Boolean       @default(false)
+  twoFaEnabled      Boolean       @default(false)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  goals             FinancialGoal[]
+  holdings          PortfolioHolding[]
+  recommendations   AIRecommendation[]
+  messages          ChatMessage[]
+  alerts            Alert[]
+  gamification      UserGamification?
+  gamificationEvents GamificationEvent[]
+}
+
+model FinancialGoal {
+  id                  String      @id @default(cuid())
+  userId              String
+  user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                String
+  emoji               String?     @default("🎯")
+  targetAmount        Float
+  targetDate          DateTime
+  currentCorpus       Float       @default(0)
+  monthlyContribution Float       @default(0)
+  status              GoalStatus  @default(OnTrack)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+}
+
+model PortfolioHolding {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assetType       AssetType
+  assetIdentifier String    // Ticker or Fund ID
+  name            String
+  quantity        Float
+  avgBuyPrice     Float
+  buyDate         DateTime  @default(now())
+  currentValue    Float
+  isSIP           Boolean   @default(false)
+  sipAmount       Float?
+  sipDate         Int?      // Day of month (1-28)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model AIRecommendation {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generatedAt    DateTime @default(now())
+  portfolioJson  Json     // Full recommended allocation
+  rationaleText  String
+  riskScore      Float
+  acceptedByUser Boolean  @default(false)
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   // "user" or "assistant"
+  content   String
+  sessionId String?
+  createdAt DateTime @default(now())
+}
+
+model Alert {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        AlertType
+  message     String
+  isRead      Boolean   @default(false)
+  triggeredAt DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+}
+
+model UserGamification {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalXP              Int      @default(0)
+  currentLevel         String   @default("Seedling")
+  currentStreakMonths  Int      @default(0)
+  bestStreakMonths     Int      @default(0)
+  lastSIPMonth         DateTime?
+  badgesEarned         String   // SQLite doesn't support Json well, using stringified JSON
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model GamificationEvent {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      EventType
+  xpDelta   Int       @default(0)
+  badgeId   String?
+  message   String
+  createdAt DateTime  @default(now())
+}
